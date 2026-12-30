@@ -14,10 +14,6 @@ public final class VoxelShapeHash {
     }
 
     public int hashCode(VoxelShape shape) {
-        return hashCode((VoxelShapeAccess) shape);
-    }
-
-    public int hashCode(VoxelShapeAccess shape) {
         if (shape instanceof SliceShapeAccess access) {
             return SliceShapeHash.INSTANCE.hashCode(access);
         }
@@ -25,16 +21,12 @@ public final class VoxelShapeHash {
             return ArrayVoxelShapeHash.INSTANCE.hashCode(access);
         }
         if (shape instanceof CubeVoxelShape) {
-            return DiscreteVSHash.INSTANCE.hashCode(shape.tokira$getShape());
+            return DiscreteVSHash.INSTANCE.hashCode(((VoxelShapeAccess) shape).tokira$getShape());
         }
         return shape.hashCode();
     }
 
     public boolean equals(VoxelShape a, VoxelShape b) {
-        return equals((VoxelShapeAccess) a, (VoxelShapeAccess) b);
-    }
-
-    public boolean equals(VoxelShapeAccess a, VoxelShapeAccess b) {
         if (a == b) return true;
         if (a == null || b == null || a.getClass() != b.getClass()) return false;
         if (a instanceof SliceShapeAccess access) {
@@ -44,7 +36,10 @@ public final class VoxelShapeHash {
             return ArrayVoxelShapeHash.INSTANCE.equals(access, (ArrayVSAccess) b);
         }
         if (a instanceof CubeVoxelShape) {
-            return DiscreteVSHash.INSTANCE.equals(a.tokira$getShape(), b.tokira$getShape());
+            return DiscreteVSHash.INSTANCE.equals(
+                    ((VoxelShapeAccess) a).tokira$getShape(),
+                    ((VoxelShapeAccess) b).tokira$getShape()
+            );
         }
         return a.equals(b);
     }
