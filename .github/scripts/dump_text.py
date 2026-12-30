@@ -6,8 +6,9 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-CHUNK_SIZE = 16000
-MAX_CHUNKS = 6
+# GitHub truncates individual annotations to about 4 KiB.
+CHUNK_SIZE = 3000
+MAX_CHUNKS = 20
 
 
 def main() -> None:
