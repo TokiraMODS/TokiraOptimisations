@@ -68,6 +68,11 @@ val fastMapTest by tasks.registering(JavaExec::class) {
     mainClass.set("io.tokira.optimizations.fastmap.FastMapTest")
 }
 
+tasks.test {
+    // FastMapTest is an executable regression suite, not a JUnit test class.
+    failOnNoDiscoveredTests = false
+}
+
 tasks.check {
     dependsOn(fastMapTest)
 }
