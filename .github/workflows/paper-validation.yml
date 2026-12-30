@@ -154,6 +154,9 @@ jobs:
             exit "$status"
           fi
           exit 0
+      - name: Capture complete failed server log
+        if: failure()
+        run: python3 .github/scripts/dump_text.py server/server.log
       - name: Upload server log
         if: always()
         uses: actions/upload-artifact@v4
