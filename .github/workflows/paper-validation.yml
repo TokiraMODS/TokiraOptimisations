@@ -33,6 +33,12 @@ jobs:
           PY
           fi
           exit "$status"
+      - name: Inspect injector annotation encoding
+        run: |
+          javap -v -classpath build/classes/java/main io.tokira.optimizations.mixin.fastmap.FastMapStateHolderMixin > mixin-annotations.txt
+          grep -E 'Redirect|WrapOperation|at=|AnnotationNode|RuntimeVisibleAnnotations' mixin-annotations.txt | head -80 | while IFS= read -r line; do
+            printf '::notice::%s\n' "$line"
+          done
       - name: Collect the plugin JAR
         run: |
           set -euo pipefail
@@ -102,7 +108,10 @@ jobs:
             -jar paper.jar --nogui > server.log 2>&1
           status=$?
           cat server.log
-          grep -Ei 'InjectionError|InvalidMixin|InvalidInjection|Mixin.*(error|failed)|Tokira.*(error|exception)|CrashReporter|Exception|ERROR|Failed|failed|Caused by:|^[[:space:]]*at ' server.log | tail -140 | while IFS= read -r line; do
+          grep -Ei 'ClassCastException|ArrayList|AnnotationNode|Caused by:' server.log | head -100 | while IFS= read -r line; do
+            printf '::error::%s\n' "$line"
+          done
+          grep -Ei 'InjectionError|InvalidMixin|InvalidInjection|Mixin.*(error|failed)|Tokira.*(error|exception)|CrashReporter|Exception|ERROR|Failed|failed|Description:|Error loading companion|com.llamalad7|FactoryRedirectWrapper' server.log | tail -100 | while IFS= read -r line; do
             printf '::error::%s\n' "$line"
           done
           if grep -Eiq 'InjectionError|InvalidMixin|InvalidInjection|Mixin.*(error|failed)|Tokira.*(error|exception)|CrashReporter' server.log; then
