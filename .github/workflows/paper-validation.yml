@@ -90,10 +90,10 @@ jobs:
           EOF
       - name: Boot Paper with MixinLoader and Tokira
         run: |
-          set -uo pipefail
-          cd server
+          set +e
+          cd server || exit 1
           (
-            sleep 90
+            sleep 75
             echo 'tokira'
             sleep 10
             echo 'stop'
@@ -102,15 +102,25 @@ jobs:
             -jar paper.jar --nogui > server.log 2>&1
           status=$?
           cat server.log
+          grep -Ei 'InjectionError|InvalidMixin|InvalidInjection|Mixin.*(error|failed)|Tokira.*(error|exception)|CrashReporter|Exception|ERROR|Failed|failed|Caused by:' server.log | tail -100 | while IFS= read -r line; do
+            printf '::error::%s\n' "$line"
+          done
           if grep -Eiq 'InjectionError|InvalidMixin|InvalidInjection|Mixin.*(error|failed)|Tokira.*(error|exception)|CrashReporter' server.log; then
             echo 'Mixin or plugin failure detected' >&2
             exit 1
           fi
-          grep -q 'Tokira Optimizations plugin enabled' server.log
-          grep -q 'Done (' server.log
-          if [ "$status" -ne 0 ] && [ "$status" -ne 124 ]; then
+          if ! grep -q 'Tokira Optimizations plugin enabled' server.log; then
+            echo 'Tokira plugin enable message was not found' >&2
+            exit 1
+          fi
+          if ! grep -q 'Done (' server.log; then
+            echo 'Paper did not reach Done' >&2
+            exit 1
+          fi
+          if [ "$status" -ne 0 ]; then
             exit "$status"
           fi
+          exit 0
       - name: Upload server log
         if: always()
         uses: actions/upload-artifact@v4
