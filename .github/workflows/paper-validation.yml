@@ -94,6 +94,22 @@ jobs:
           max-tick-time=-1
           sync-chunk-writes=false
           EOF
+      - name: Inspect Paper StateHolder bytecode
+        run: |
+          set +e
+          jar tf server/paper.jar > paper-entries.txt
+          grep -E 'StateHolder|paper-server|versions/|\\.jar$' paper-entries.txt | head -80 | while IFS= read -r line; do
+            printf '::notice::%s\n' "$line"
+          done
+          javap -classpath server/paper.jar -p net.minecraft.world.level.block.state.StateHolder > stateholder-javap.txt 2>&1
+          grep -E 'getNullableValue|getValues|propertyValues|setValueInternal|initializeNeighbors|lambda|class ' stateholder-javap.txt | head -100 | while IFS= read -r line; do
+            printf '::notice::%s\n' "$line"
+          done
+          if ! grep -q 'getNullableValue' stateholder-javap.txt; then
+            head -80 stateholder-javap.txt | while IFS= read -r line; do
+              printf '::notice::%s\n' "$line"
+            done
+          fi
       - name: Boot Paper with MixinLoader and Tokira
         run: |
           set +e
@@ -109,6 +125,12 @@ jobs:
           status=$?
           cat server.log
           grep -Ei 'ClassCastException|ArrayList|AnnotationNode|Caused by:' server.log | head -100 | while IFS= read -r line; do
+            printf '::error::%s\n' "$line"
+          done
+          grep -n -A 25 -B 5 'Error loading companion' server.log | head -180 | while IFS= read -r line; do
+            printf '::error::%s\n' "$line"
+          done
+          grep -n -A 35 -B 5 'Critical injection failure' server.log | head -180 | while IFS= read -r line; do
             printf '::error::%s\n' "$line"
           done
           grep -Ei 'InjectionError|InvalidMixin|InvalidInjection|Mixin.*(error|failed)|Tokira.*(error|exception)|CrashReporter|Exception|ERROR|Failed|failed|Description:|Error loading companion|com.llamalad7|FactoryRedirectWrapper' server.log | tail -100 | while IFS= read -r line; do
