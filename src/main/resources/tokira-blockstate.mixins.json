@@ -3,7 +3,6 @@
   "minVersion": "0.8",
   "package": "io.tokira.optimizations.mixin",
   "compatibilityLevel": "JAVA_25",
-  "plugin": "io.tokira.optimizations.mixin.TokiraMixinConfig",
   "mixins": [
     "accessors.ArrayVSAccess",
     "accessors.BitSetDVSAccess",
