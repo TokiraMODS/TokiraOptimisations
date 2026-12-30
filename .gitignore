@@ -1,0 +1,13 @@
+# Local tools, research downloads, and build outputs
+.cache/
+.gradle/
+build/
+out/
+target/
+*.log
+*.tmp
+
+# IDE files
+.idea/
+*.iml
+.vscode/

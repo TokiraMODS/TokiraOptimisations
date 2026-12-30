@@ -1,0 +1,22 @@
+name: TokiraOptimizations
+description: 'FerriteCore-style server memory optimizations for Paper 26.3'
+version: '${version}'
+main: io.tokira.optimizations.TokiraOptimizationsPlugin
+api-version: '26.3'
+load: STARTUP
+authors: [Tokira]
+depend: [MixinLoader]
+mixins:
+  - tokira-fastmap.mixins.json
+  - tokira-blockstate.mixins.json
+  - tokira-components.mixins.json
+commands:
+  tokira:
+    description: 'Show Tokira optimization diagnostics'
+    usage: '/tokira [reload]'
+    aliases: [tokiraoptimizations]
+    permission: tokira.admin
+permissions:
+  tokira.admin:
+    description: 'Allows viewing diagnostics and reloading Tokira configuration'
+    default: op
