@@ -40,37 +40,7 @@ jobs:
             printf '::notice::%s\n' "$line"
           done
       - name: Inspect mapped Paper targets
-        run: |
-          set +e
-          server_jar=.gradle/caches/paperweight/taskCache/mappedServerJar.jar
-          if [ ! -f "$server_jar" ]; then
-            find .gradle/caches/paperweight -type f -name '*.jar' | head -60 | while IFS= read -r line; do
-              printf '::notice::%s\n' "$line"
-            done
-            exit 0
-          fi
-          for class in \
-            net.minecraft.world.level.block.state.StateHolder \
-            net.minecraft.world.level.block.state.StateDefinition; do
-            printf '::notice::Inspecting %s\n' "$class"
-            javap -classpath "$server_jar" -c -p "$class" 2>&1 | grep -E 'getNullableValue|getValues|propertyValues|setValueInternal|initializeNeighbors|lambda|createSinglePropertyStates|createMultiPropertyStates|forEach|StateHolder|class ' | head -140 | while IFS= read -r line; do
-              printf '::notice::%s\n' "$line"
-            done
-          done
-          for class in \
-            'net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase$Cache' \
-            net.minecraft.core.component.PatchedDataComponentMap \
-            net.minecraft.world.phys.shapes.VoxelShape \
-            net.minecraft.world.phys.shapes.ArrayVoxelShape \
-            net.minecraft.world.phys.shapes.BitSetDiscreteVoxelShape \
-            net.minecraft.world.phys.shapes.DiscreteVoxelShape \
-            net.minecraft.world.phys.shapes.SliceShape \
-            net.minecraft.world.phys.shapes.SubShape; do
-            printf '::notice::Inspecting %s\n' "$class"
-            javap -classpath "$server_jar" -p "$class" 2>&1 | head -100 | while IFS= read -r line; do
-              printf '::notice::%s\n' "$line"
-            done
-          done
+        run: python3 .github/scripts/inspect_paper.py .gradle/caches/paperweight/taskCache/mappedServerJar.jar
       - name: Collect the plugin JAR
         run: |
           set -euo pipefail
