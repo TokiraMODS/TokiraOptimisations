@@ -10,21 +10,20 @@ repositories {
     mavenCentral()
     maven("https://repo.papermc.io/repository/maven-public/")
     maven("https://maven.fabricmc.net/")
-    maven("https://repo.spongepowered.org/repository/maven-public/")
 }
 
 dependencies {
     // Pin the validated Paper build; floating builds can change NMS signatures.
     paperweight.paperDevBundle("26.3.build.278-stable")
 
-    // Compile against the single-At API expected by MixinExtras 0.5.4.
-    // MixinLoader's newer Fabric Mixin reads this representation at runtime.
-    compileOnly("org.spongepowered:mixin:0.8.7")
-    annotationProcessor("org.spongepowered:mixin:0.8.7")
+    // 0.17.0 retains the single-At API expected by MixinExtras 0.5.4 and
+    // supports Java 25. Newer Fabric Mixin releases changed Redirect.at to At[].
+    compileOnly("net.fabricmc:sponge-mixin:0.17.0+mixin.0.8.7")
+    annotationProcessor("net.fabricmc:sponge-mixin:0.17.0+mixin.0.8.7")
     compileOnly("io.github.llamalad7:mixinextras-common:0.5.4")
     annotationProcessor("io.github.llamalad7:mixinextras-common:0.5.4")
 
-    testRuntimeOnly("org.spongepowered:mixin:0.8.7")
+    testRuntimeOnly("net.fabricmc:sponge-mixin:0.17.0+mixin.0.8.7")
     testRuntimeOnly("io.github.llamalad7:mixinextras-common:0.5.4")
 }
 
