@@ -11,12 +11,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "25"
       - name: Build and run regression tests
-        run: ./gradlew --no-daemon clean build --stacktrace
+        shell: bash
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon clean build --stacktrace 2>&1 | tee build.log
       - name: Collect the plugin JAR
         run: |
           set -euo pipefail
@@ -30,13 +33,20 @@ jobs:
           name: tokira-plugin
           path: artifacts/tokira.jar
           if-no-files-found: error
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tokira-build-log
+          path: build.log
+          if-no-files-found: warn
 
   paper-smoke:
     needs: build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "25"
