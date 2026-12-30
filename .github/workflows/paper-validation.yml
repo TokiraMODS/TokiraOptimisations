@@ -18,8 +18,20 @@ jobs:
       - name: Build and run regression tests
         shell: bash
         run: |
-          set -o pipefail
-          ./gradlew --no-daemon clean build --stacktrace 2>&1 | tee build.log
+          ./gradlew --no-daemon clean build --stacktrace > build.log 2>&1
+          status=$?
+          if [ "$status" -ne 0 ]; then
+            python3 - <<'PY'
+          from pathlib import Path
+          import re
+          lines = Path("build.log").read_text(errors="replace").splitlines()
+          selected = [line for line in lines if re.search(r"error:|FAILURE:|What went wrong|Could not|Caused by:|Exception|failed|Failed", line)]
+          for line in (selected[-80:] or lines[-80:]):
+              clean = line[:1500].replace("%", "%25").replace("\r", "%0D")
+              print("::error::" + clean)
+          PY
+          fi
+          exit "$status"
       - name: Collect the plugin JAR
         run: |
           set -euo pipefail
